@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How does Claude's AI writing watermark work?</title>
+    <meta
+      name="description"
+      content="There's a statistical watermark hiding in AI text. Nothing extra is added to it. Here's how it works, how you'd detect it, and how paraphrasing breaks it."
+    />
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4a7.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+        <h1>How does Claude's AI writing watermark work?</h1>
+      <p class="byline small muted">by <a href="https://www.vihar.cc">Vihar Modugula</a></p>
+      <p>
+        In August 2026, Anthropic started watermarking text from Claude. Not with hidden
+        characters or invisible pixels. There's nothing extra in the text at all.
+      </p>
+      <p>
+        Copy and paste it and it's still watermarked. Screenshot it, retype it by hand,
+        still there. Which is a bit odd, until you see how it works.
+      </p>
+      <p>
+        The watermark is statistical. When a few synonyms would all work, it nudges the AI
+        toward one of them. One nudge means nothing. Hundreds of them add up to a pattern a
+        detector can find, and you'd never notice it while reading.
+      </p>
+      <p>Five minutes. You'll see it happen.</p>
+    </header>
+
+    <main>
+      <!-- 1 -->
+      <section class="level" id="builder" aria-labelledby="h-builder">
+        <h2 id="h-builder"><span class="num">1.</span> The green list and the red list</h2>
+        <p>
+          Here's the core idea. At every word, a secret key plus the words before it split
+          the vocabulary into two lists: a <strong>green list</strong> and a
+          <strong>red list</strong>.
+        </p>
+        <p>
+          When the AI has to pick between synonyms that'd all sound fine, the watermark
+          nudges it toward the green one. That's it. That's the trick.
+        </p>
+        <p>
+          The lists change at every position, because they depend on the words that came
+          before. So "happy" can be green in one spot and red in another.
+        </p>
+        <p>Your turn. Pick a word for each blank, see which list it lands on.</p>
+        <div class="toy" id="toy-builder"></div>
+        <p>
+          Every choice sounds fine, right? "Research", "study" and "analysis" all work. A
+          reader has no way to know which one the AI was steered toward.
+        </p>
+        <p>But the watermark knows. It has the secret key.</p>
+      </section>
+
+      <!-- 2 -->
+      <section class="level" id="toggle" aria-labelledby="h-toggle">
+        <h2 id="h-toggle"><span class="num">2.</span> With and without the watermark</h2>
+        <p>
+          Same sentence, generated twice. Once with the watermark on, once without. Try to spot which is which.
+        </p>
+        <p>
+          Both columns read fine. The watermarked one just has more green words in it. Hit
+          the button a few times and you'll see it: the right column keeps skewing green.
+        </p>
+        <div class="toy toy-wide" id="toy-toggle"></div>
+        <p>
+          Over a long text, that skew is hard to miss, statistically. On one sentence?
+          Basically impossible to tell. That's why detection needs a few hundred words.
+        </p>
+      </section>
+
+      <!-- 3 -->
+      <section class="level" id="detector" aria-labelledby="h-detector">
+        <h2 id="h-detector"><span class="num">3.</span> The detector</h2>
+        <p>
+          Detection is just counting. The detector knows the secret key, so it can rebuild
+          the green list at every position. Then it counts how many words in the text
+          landed on the green side.
+        </p>
+        <p>
+          If way more than 50% of the words are green, the text is probably watermarked.
+          The maths is a simple hypothesis test. With no watermark, each word has a 50/50
+          chance of being green. So 65% green across 300 words is many standard deviations
+          above chance. That's not luck, that's a watermark.
+        </p>
+        <p>
+          Paste some text in, or use the samples. Notice how the short
+          sample gives unreliable answers. That's not a bug. It's just what statistics
+          does with too little data.
+        </p>
+        <div class="toy" id="toy-detector"></div>
+        <p>
+          This is why the EU AI Act and Anthropic both set a minimum text length. A tweet
+          or a one-line answer can't be detected reliably. The signal just isn't there
+          yet.
+        </p>
+      </section>
+
+      <!-- 4 -->
+      <section class="level" id="breaking" aria-labelledby="h-breaking">
+        <h2 id="h-breaking"><span class="num">4.</span> Breaking the watermark</h2>
+        <p>
+          Copy and paste doesn't remove it. The words are the same, so the pattern is the
+          same. Screenshots don't help either. The watermark lives in the word choices,
+          not in any metadata.
+        </p>
+        <p>
+          Paraphrasing does remove it, though. Swap enough words for other synonyms and
+          you're replacing the green words the AI picked with words that might be red at
+          that position. Swap enough of them and the signal is gone.
+        </p>
+        <p>
+          Drag the slider to simulate it. Crossed-out words are the originals, highlighted
+          ones are the replacements. Watch the score drop.
+        </p>
+        <div class="toy" id="toy-breaking"></div>
+        <p>
+          This is the main weakness. Someone determined can paraphrase their way past the
+          detector. But it takes real effort. You'd have to run it through another AI, or
+          swap dozens of words by hand.
+        </p>
+        <p>
+          For most real cases, like someone pasting AI output into a form or an essay, it
+          holds up fine. Mostly because people don't bother.
+        </p>
+      </section>
+
+      <!-- closing -->
+      <section class="takeaway" aria-labelledby="h-take">
+        <h2 id="h-take">So how does the watermark work?</h2>
+        <p>
+          A secret key plus the words so far make a green list and a red list at every
+          position. The AI slightly prefers green words when the options are equal.
+          Nothing gets added to the text.
+        </p>
+        <p>
+          Detection just counts green words and checks if there are too many of them.
+          Short text is unreliable. Paraphrasing weakens it. Copy and paste doesn't. And
+          only Anthropic holds the key.
+        </p>
+        <p>
+          The technique is called SynthID-Text. It's based on work by Kirchenbauer et al.
+          on green-list watermarking. Anthropic's version went live in August 2026, partly
+          to comply with the EU AI Act, which requires machine-readable labeling of AI
+          content.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Everything here is a simulation. The green and red lists on this page use a toy
+        hash function, not Anthropic's real secret key. Real detection does more maths than this page. The counting part is the same though.
+      </p>
+      <p>
+        made by <a href="https://www.vihar.cc">Vihar Modugula</a>. Built for
+        <a href="https://explorables.hackclub.com/">Hack Club Explorables</a>.
+      </p>
+      <h2 class="sources-h">Sources</h2>
+      <ul class="sources">
+        <li>
+          <a href="https://www.anthropic.com/news/watermarking">Anthropic's August 2026 announcement post</a>.
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/2301.10226">Kirchenbauer et al., "A Watermark for Large Language Models" (2023)</a>:
+          the original green-list and red-list paper. SynthID-Text came from this.
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/2410.02142">Google DeepMind, SynthID-Text (2024)</a>:
+          the technique Anthropic adapted. It uses tournament sampling, which is a neat
+          way to do the nudging.
+        </li>
+        <li>
+          <a href="https://artificialintelligenceact.eu/">EU AI Act</a>:
+          requires providers of general-purpose AI to mark AI-generated content in a
+          machine-readable way.
+        </li>
+      </ul>
+    </footer>
+  </body>
+</html>

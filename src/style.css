@@ -1,0 +1,645 @@
+/* Theme borrowed from vihar.cc (kie-minimal v3), inspected from its index styles.
+   Dark by default: bg #000, ink #e7e5e4, body #d6d3d1, muted #a8a29e,
+   faint #948c85, accent #ef4444, rule rgba(255,255,255,.09),
+   tile rgba(255,255,255,.06), tile border rgba(255,255,255,.10).
+   Light palette from the same site under prefers-color-scheme.
+   Font: "Instrument Sans", system-ui, sans-serif. Mono: ui-monospace stack.
+   Column: 680px max centred, toys align with the text column.
+
+   No AI card patterns (Vihar, 19 Dec 2026): no rounded dark tiles, no
+   coloured left borders, no uppercase eyebrow labels, no card stacks or
+   card grids, no gradient tiles. Plain text flow, hairline dividers and
+   simple list rows instead, like vihar.cc. Buttons, inputs, meters and
+   literal objects in a toy can still have their own borders.
+   Guardrail, buttons and contrast (Vihar, 19 Dec 2026): flat buttons
+   only, no under-glow, no box-shadow strip and no thick bottom edge
+   under buttons or chips. Hover and active change background only.
+   No low-contrast text: dark ink on light surfaces, light text on
+   dark, placeholders and disabled states included. Check both
+   colour schemes before shipping.
+   Guardrail, alignment (Vihar, 19 Dec 2026): text and toys share
+   the same 680px column and 22px side padding. No wide breakouts
+   or left-hanging elements.
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --ink: #e7e5e4;
+  --body: #d6d3d1;
+  --muted: #a8a29e;
+  --faint: #948c85;
+  --accent: #ef4444;
+  --accent-dark: #dc2626;
+  --rule: rgba(255,255,255,.09);
+  --tile: rgba(255,255,255,.06);
+  --tile-brd: rgba(255,255,255,.10);
+  --tile-hover: rgba(255,255,255,.13);
+  --good: #4ade80;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --font-heading: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --col: 680px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #fefbf7;
+    --ink: #1c1917;
+    --body: #292524;
+    --muted: #57534e;
+    --faint: #78716c;
+    --accent: #dc2626;
+    --accent-dark: #b91c1c;
+    --rule: rgba(0,0,0,.10);
+    --tile: rgba(0,0,0,.05);
+    --tile-brd: rgba(0,0,0,.09);
+    --tile-hover: rgba(0,0,0,.10);
+    --good: #15803d;
+    --bad: #b91c1c;
+    --warn: #b45309;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html { -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
+
+body {
+  font: 400 15px/1.7 var(--font-body);
+  color: var(--body);
+  background: var(--bg);
+  margin: 0;
+  transition: background .2s, color .2s;
+}
+
+/* soft ambient glow, same idea as vihar.cc */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 280px at 18% -6%, rgba(227,41,41,.17), transparent 62%),
+    radial-gradient(720px 360px at 92% 0%, rgba(255,255,255,.07), transparent 55%);
+}
+
+@media (prefers-color-scheme: light) {
+  body::before {
+    opacity: .45;
+    background:
+      radial-gradient(560px 280px at 18% -6%, rgba(227,41,41,.13), transparent 62%),
+      radial-gradient(720px 360px at 92% 0%, rgba(255,255,255,.05), transparent 55%);
+  }
+}
+
+main, .hero, footer { position: relative; z-index: 1; }
+
+/* reading column */
+main,
+.hero,
+footer {
+  max-width: var(--col);
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+/* headings */
+h1 {
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 44px;
+  margin-bottom: 10px;
+}
+
+.num {
+  color: var(--accent);
+}
+
+p {
+  max-width: var(--col);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.byline a, .sources a, footer a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s;
+}
+
+.byline a:hover, .sources a:hover, footer a:hover {
+  color: var(--accent);
+}
+
+::selection {
+  background: var(--accent-dark);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+code {
+  font-family: var(--font-mono);
+  background: var(--tile);
+  border: 1px solid var(--tile-brd);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.9em;
+}
+
+/* buttons: vihar.cc tile style, 44px tap targets */
+button {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 10px 16px;
+  margin: 4px 4px 4px 0;
+  cursor: pointer;
+  background: var(--tile);
+  color: var(--ink);
+  border: 1px solid var(--tile-brd);
+  border-radius: 8px;
+  min-height: 44px;
+  transition: background .2s, border-color .2s, color .2s, transform .2s;
+}
+
+button:hover {
+  background: var(--tile-hover);
+  border-color: var(--muted);
+}
+
+button:active {
+  background: var(--tile-hover);
+  border-color: var(--accent);
+}
+
+button:disabled {
+  color: var(--faint);
+  background: var(--tile);
+  border-color: var(--rule);
+  cursor: default;
+  transform: none;
+}
+
+.btn-secondary {
+  color: var(--muted);
+}
+
+.btn-secondary:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.byline {
+  margin-top: -8px;
+}
+
+.byline a {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* sim containers: no card border, just spacing */
+.toy {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 32px 0;
+}
+
+/* formerly wide toys stay aligned with the text column */
+.toy-wide {
+  width: auto;
+  margin-left: 0;
+  left: auto;
+  transform: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* hero */
+.hero {
+  padding-top: 56px;
+  padding-bottom: 10px;
+}
+
+.ok {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.takeaway {
+  border-top: 1px solid var(--rule);
+  margin-top: 44px;
+  padding-top: 8px;
+}
+
+/* footer */
+footer {
+  color: var(--faint);
+  font-size: 12px;
+  border-top: 1px solid var(--rule);
+  margin-top: 44px;
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+
+.sources-h {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 24px;
+  margin-bottom: 10px;
+}
+
+.sources {
+  padding-left: 20px;
+}
+
+.sources li {
+  margin-bottom: 6px;
+}
+
+/* sliders: big track and thumb */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--tile-hover);
+  border-radius: 3px;
+  outline: none;
+  margin: 10px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tile-hover);
+}
+
+.slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* in-sim labels */
+.sim-label {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* --- watermark-specific --- */
+
+/* sentence builder */
+.builder-sentence {
+  font-size: 20px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  min-height: 40px;
+}
+
+.builder-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.word-btn {
+  font-family: var(--font-body);
+  font-size: 17px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--tile-brd);
+  border-bottom: 1px solid var(--tile-brd);
+  background: var(--tile);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.08s, border-color 0.08s;
+}
+
+.word-btn:active {
+  background: var(--tile-hover);
+  border-color: var(--accent);
+}
+
+.word-btn:hover {
+  border-color: var(--muted);
+  background: var(--tile-hover);
+}
+
+.word-btn.green {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 16%, transparent);
+}
+
+.word-btn.red {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+
+.word-btn.picked {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.builder-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 15px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.builder-lists div {
+  flex: 1 1 200px;
+}
+
+.builder-lists ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.green-label {
+  color: var(--good);
+  font-weight: bold;
+}
+
+.red-label {
+  color: var(--bad);
+  font-weight: bold;
+}
+
+.builder-status {
+  font-weight: bold;
+  margin: 8px 0;
+  min-height: 27px;
+}
+
+/* watermark toggle */
+.toggle-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.toggle-wrap > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.toggle-col h3 {
+  font-family: var(--font-heading);
+  margin-top: 0;
+}
+
+.sample-text {
+  font-size: 15px;
+  line-height: 1.6;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  margin-bottom: 8px;
+  min-height: 100px;
+}
+
+.sample-text .g {
+  background: color-mix(in srgb, var(--good) 28%, transparent);
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.sample-text .r {
+  background: color-mix(in srgb, var(--bad) 28%, transparent);
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.stat-bar {
+  display: flex;
+  gap: 0;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.stat-bar .green-part {
+  background: var(--good);
+}
+
+.stat-bar .red-part {
+  background: var(--bad);
+}
+
+.stat-row {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 4px 0;
+}
+
+/* detector */
+.detect-input {
+  background: var(--tile);
+  color: var(--body);
+  width: 100%;
+  min-height: 100px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  padding: 10px;
+  border: 1px solid var(--tile-brd);
+  border-radius: 8px;
+  resize: vertical;
+  box-sizing: border-box;
+  background: var(--tile);
+}
+
+.detect-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.detect-meter {
+  height: 24px;
+  background: var(--tile);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 10px 0;
+  position: relative;
+}
+
+.detect-meter-fill {
+  height: 100%;
+  transition: width 0.3s, background 0.3s;
+  border-radius: 6px;
+}
+
+.detect-meter-label {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--ink);
+}
+
+.detect-result {
+  font-weight: bold;
+  font-size: 18px;
+  margin: 8px 0;
+}
+
+.detect-explain {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 4px 0;
+  max-width: var(--col);
+}
+
+.detect-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+/* paraphrase slider */
+.slider-wrap {
+  margin: 16px 0;
+}
+
+.slider-wrap label {
+  font-weight: bold;
+}
+
+.para-text {
+  font-size: 15px;
+  line-height: 1.6;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  margin-bottom: 8px;
+  min-height: 60px;
+}
+
+.para-text .g {
+  background: color-mix(in srgb, var(--good) 28%, transparent);
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.para-text .changed {
+  background: color-mix(in srgb, var(--warn) 22%, transparent);
+  padding: 1px 3px;
+  border-radius: 3px;
+  text-decoration: line-through;
+  text-decoration-color: var(--bad);
+}
+
+.para-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+/* mobile */
+@media (max-width: 600px) {
+  main, .hero, footer {
+    padding: 0 22px;
+  }
+
+  .toggle-wrap {
+    flex-direction: column;
+  }
+}
+
+/* wide screens keep the same aligned 680px column */
+@media (min-width: 901px) {
+  body { font-size: 14px; line-height: 1.65; }
+  :root { --col: 680px; }
+  .hero { padding-top: 40px; }
+  h2 { margin-top: 32px; margin-bottom: 8px; }
+}
+
+@media (max-width: 480px) {
+  .hero { padding-top: 40px; }
+}
+
+/* Placeholders are text too: keep them readable in both schemes. */
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
